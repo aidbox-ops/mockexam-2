@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Important Question Exam</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --ink: #172033;
+      --muted: #68758a;
+      --line: #d9e0ea;
+      --accent: #116d6e;
+      --accent-strong: #0a4f50;
+      --good: #167443;
+      --bad: #b42318;
+      --warn: #9a6700;
+      --shadow: 0 18px 45px rgba(24, 39, 75, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(245, 247, 251, .94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+    h1 { font-size: clamp(1.35rem, 3vw, 2.15rem); line-height: 1.05; margin: 0 0 4px; letter-spacing: 0; }
+    .sub { margin: 0; color: var(--muted); font-size: .95rem; }
+    .scorebox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill { border: 1px solid var(--line); background: var(--surface); padding: 8px 11px; border-radius: 999px; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+    main { padding: 28px 0 48px; }
+    .notice { background: #fff8e6; color: #614200; border: 1px solid #edd491; padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; }
+    .exam { display: grid; gap: 14px; }
+    .question-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; }
+    .qhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .qnum { color: var(--accent-strong); font-weight: 800; font-size: .9rem; min-width: 72px; }
+    .qtext { margin: 0; font-weight: 750; line-height: 1.35; flex: 1; }
+    .options { display: grid; gap: 9px; }
+    label.option { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+    label.option:hover { border-color: #8fb7ba; background: #f3fbfb; }
+    input[type="radio"] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+    .letter { font-weight: 800; color: var(--muted); margin-right: 4px; }
+    .actions { position: sticky; bottom: 0; background: rgba(245, 247, 251, .94); border-top: 1px solid var(--line); padding: 14px 0; backdrop-filter: blur(12px); }
+    .action-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 8px; background: var(--accent); color: white; font-weight: 800; padding: 12px 16px; cursor: pointer; font-size: .98rem; }
+    button.secondary { background: #e8eef5; color: var(--ink); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    #result { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 18px; }
+    #result h2 { margin: 0 0 6px; font-size: 1.35rem; }
+    #result p { margin: 4px 0; color: var(--muted); }
+    .review .question-card { box-shadow: none; }
+    .option.correct { border-color: rgba(22, 116, 67, .55); background: #edf8f1; }
+    .option.wrong { border-color: rgba(180, 35, 24, .50); background: #fff0ef; }
+    .answer-note { margin-top: 10px; font-weight: 750; }
+    .answer-note.good { color: var(--good); }
+    .answer-note.bad { color: var(--bad); }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 20px, 1120px); }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .scorebox { justify-content: flex-start; }
+      .question-card { padding: 14px; }
+      .qhead { flex-direction: column; gap: 6px; }
+      label.option { grid-template-columns: 24px 1fr; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div>
+        <h1>Important Question Exam</h1>
+        <p class="sub">Extracted locally from the PDF. Answer one question at a time and get instant feedback.</p>
+      </div>
+      <div class="scorebox">
+        <span class="pill" id="progress">0 / 0 answered</span>
+        <span class="pill" id="count">0 questions</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="result"></section>
+    <div class="notice" id="notice"></div>
+    <form id="exam" class="exam"></form>
+  </main>
+  <div class="actions">
+    <div class="wrap action-row">
+      <span class="sub" id="status">Choose an answer to see if it is correct.</span>
+      <div>
+        <button class="secondary" type="button" id="resetBtn">Reset</button>
+        <button class="secondary" type="button" id="prevBtn">Previous</button>
+        <button class="secondary" type="button" id="nextBtn">Next</button>
+        <button type="button" id="submitBtn">Submit exam</button>
+      </div>
+    </div>
+  </div>
+  <script id="exam-data" type="application/json">{"questions": [{"number": 1, "question": "Asiakkaana on henkilö joka ei kykene kommunikoimaan kuljettajan kanssa, mitä kuljettajalta vaaditaan?", "options": ["Taksinkuljettajalta edellytetään, että asiakas pääsee oikeaan määränpäähän", "Taksinkuljettajalta edellytetään asiakkaiden kanssa saman kielen osaamista", "Taksinkuljettajalta edellytetään poikkeuslupaa kuljetuksen suorittamiseen"], "answer": 0}, {"number": 2, "question": "Milloin saat pysäyttää taksin maksulliselle pysäköintipaikalle maksua suorittamatta?", "options": ["Et koskaan", "Vain liikkumisesteistä asiakasta kyytiin ottaessasi tai kyydistä jättäessäsi", "Aina asiakasta kyytiin ottaessasi tai kyydistä jättäessäsi"], "answer": 1}, {"number": 3, "question": "Mikä seuraavista on oikein liittyen puhelimen handsfree-laitteeseen?", "options": ["Handsfree-laitetta ei tarvitse käyttää ajoneuvon liikkuessa, jos puhelu kestää alle minuutin", "Kuljettaja saa ajoneuvon liikkuessa puhua puhelimeen handsfree-laitetta käyttäen, jos se on kuljetuksen suorittamiseksi välttämätöntä", "Jos taksissa ei ole asiakkaita, kuljettaja saa ajoneuvon liikkuessa puhua puhelimeen ilman handsfree-laitetta"], "answer": 1}, {"number": 4, "question": "Miten sinun tulee tarkastaa henkilönostin esteettömän taksin ajoonlähtötarkastuksessa?", "options": ["Ei mitenkään.", "Koekäyttämällä nostinta", "Tarkastaa nostin silmämääräisesti"], "answer": 1}, {"number": 5, "question": "Mikä seuraavista on paras tapa toimia, jos asiakas ei voi käyttää turvavyötä siitä syystä, että turvavyöt ovat liian lyhyet?", "options": ["Tilaat asiakkaalle toisen taksin, jossa asiakasta on turvallisempi kuljettaa.", "Annat asiakkaan matkustaa ilman turvavyötä", "Jatkat turvavyön pituutta jatkopalalla, joka sinun tulee pitää aina mukana autossa"], "answer": 0}, {"number": 6, "question": "Mikä seuraavista on hyvää viestimien käyttöön liittyvää asiakaspalvelua?", "options": ["Kuljettaja voi lähettää viestejä, jos puhelin on äänettömällä", "Puhelun soittaminen, jos se kuljetuksen suorittamiseksi on välttämätön", "Kuljettaja voi puhua henkilökohtaisia puheluita, jos asiakas nukkuu."], "answer": 1}, {"number": 7, "question": "Miksi sinun on pimeän aikaan tielle pysähdyttyäsi laitettava pysäköintiin tarkoitetut valot päälle?", "options": ["Jotta muut näkevät tielle pysähtyneen ajoneuvosi.", "Jotta havaitset paremmin tiealueella liikkuvat eläimet.", "Koska pysäköintiin tarkoitetut valot kuluttavat vähemmän virtaa kuin lähivalot."], "answer": 0}, {"number": 8, "question": "Mitä teet, kun puhelimesi soi asiakkaan ollessa kyydissä ja mukanasi ei ole puhelimeen liittyvää handsfree-laitetta?", "options": ["Pahoittelen asiakkaalle häiriötä ja hoidan puhelun ajon aikana", "Pahoittelen asiakkaalle häiriötä ja vastaan puhelimeen ajon aikana ja pysähdyn tien varteen, jos puhelu kestää pitempään", "Pahoittelet asiakkaalle häiriötä, etkä vastaa puheluun. Soitat takaisin kyydin päätyttyä"], "answer": 2}, {"number": 10, "question": "Kuinka sinun tulee toimia, jos ilman aikuista matkustava alle 15-vuotias lapsi irrottaa turvavyönsä matkan aikana eikä suostu kiinnittämään sitä?", "options": ["Pysäytät ajoneuvon ja keskustelet asiasta. Jatkat matkaa vasta sitten, kun lapsen turvavyö on kiinni.", "Pysäytät ajoneuvon ja varoitat lasta, että poistat hänet autosta, ellei hän kiinnitä turvavyötä.", "Annat lapsen matkustaa ilman turvavyötä ja ilmoitat asiasta hänen huoltajalleen."], "answer": 0}, {"number": 11, "question": "Miten toimit kun kyydissä oleva asiakas pyytää ajamaan ylinopeutta?", "options": ["Kerrot asiakkaalle ettet voi ajaa ylinopeutta, koska asetettua nopeusrajoitusta ei saa ylittää.", "Kerrot asiakkaalle, että voit ajaa ylinopeutta, jos asiakkaan kanssa on sovittu, että hän ottaa vastattavakseen mahdolliset oikeudelliset seuraamukset.", "Kerrot asiakkaalle, ettet voi ajaa ylinopeutta, koska tieliikennelain mukaan ylinopeuden ajaminen on sallittua vain kiireellisissä sairaustapauksissa."], "answer": 0}, {"number": 12, "question": "Asiakas pyytää sinua pysähtymään vilkkaasti liikennöidyllä tiellä, jotta hän voi jäädä pois kyydistä. Mikä seuraavista tilannetta koskevista väittämistä on oikein?", "options": ["Jos paikka ei ole turvallinen pysähtymiselle etsit toisen paikan, koska vastuullasi on asiakkaan turvallinen ajoneuvosta poistuminen.", "Vaikka paikka ei ole turvallinen pysähtymiselle voit pysähtyä, koska asiakkaalla on oikeus valita pysähtymispaikka.", "Asiakkaalla on velvollisuus maksaa mahdollinen sakkoksu, mikäli hän on pyytänyt pysähtymään kielletyssä paikassa."], "answer": 0}, {"number": 13, "question": "Miksi avun hälyttämiseen onnettomuuspaikalle kannattaa käyttää 112 Suomi -mobiilisovellusta?", "options": ["Hätäpuhelu menee sillä nopeimmin läpi.", "Hätäkeskus saa sen kautta automaattisesti tiedon onnettomuuspaikan sijainnista.", "Soittaminen sen kautta on halvempaa"], "answer": 1}, {"number": 14, "question": "Miten kuljettajan tulee toimia kun hän huomaa perille päästyään ettei saa asiakasta hereille matkan päätyttyä ja kyyti on maksamatta?", "options": ["Otetaan asiakkaan lompakosta maksukortti ja veloitetaan kyyti lähimaksulla.", "Kuljettajan tulee puheella ensin yrittää herätellä asiakasta ja tarvittaessa soittaa poliisi paikalle.", "Kirjoittaa asiakkaalle laskun ja sijoittaa sen asiakkaan taskuun. Asiakas tulee siirtää taksin ulkopuolelle heräilemään ja soittaa poliisi paikalle."], "answer": 1}, {"number": 15, "question": "Mikä seuraavista on paras tapa kiinnittää kyydissä oleva asiakas, kun hän on paareilla selinmakuulla?", "options": ["Hartiavyöllä, lantiovyöllä ja jalkavyöllä.", "Hartiavyöllä ja lantiovyöllä.", "Lantiovyöllä ja jalkavyöllä."], "answer": 0}, {"number": 16, "question": "Mikä seuraavista on oikein, kun ulkona on pakkasta ja jätät asiakkaan hänen ilmoittamaan osoitteeseen?", "options": ["Voit jatkaa matkaa, kun asiakas on poistunut taksista.", "Voit jatkaa matkaa, kun olet varmistunut, että asiakas on päässyt sisätilaan.", "Voit jatkaa matkaa, kun asiakas on päässyt pihalle."], "answer": 1}, {"number": 17, "question": "Kenen antamia liikennemääräyksiä tulee noudattaa, kun reitillä on liikenneonnettomuuden vuoksi esillä ristiriitaisia liikenneopastuksia?", "options": ["Traficomin", "Tietyömaan urakoitsijan", "Liikenteen valvojan"], "answer": 2}, {"number": 18, "question": "Kuka vastaa asiakkaan turvavyön käytöstä kun 14-vuotias Anna kulkee viikoittain yksin tanssiharrastuksestaan kotiin Kuopion keskustasta läheiselle pientaloalueelle?", "options": ["Anna itse", "Taksinkuljettaja.", "Taksissa asiakkaan turvavyön käyttö on aina vapaaehtoista."], "answer": 1}, {"number": 19, "question": "Milloin saat ajaa taksilla oheisella liikennemerkillä (moottoriajoneuvolla ajo kielletty) merkityllä kadulla?", "options": ["Kun olet menossa kadun varrella olevalle kiinteistölle.", "Taksilla on läpiajo-oikeus.", "Et koskaan."], "answer": 0}, {"number": 20, "question": "Miten alkolukkoa tulee käyttää koulu- ja päivähoitokuljetuksissa?", "options": ["Poikkeustapauksissa taksiluvan haltijalla on oikeus olla käyttämättä alkolukkoa.", "Jos ajoneuvo ei käynnisty, kuljettaja voi vaihtaa sellaiseen ajoneuvoon jossa ei ole alkolukkoa.", "Koulu- ja päivähoitokuljetuksissa tulee aina käyttää ajoneuvoa, johon on asennettu alkolukko."], "answer": 2}, {"number": 21, "question": "Mitä sinun tulee ottaa huomioon kuuron asiakkaan kanssa ennen liikkeellelähtöä?", "options": ["Pimeällä autossa tulisi pitää sisävalot päällä kommunikointitilanteissa.", "Pimeällä asiakkaalle pitää puhua kovemmalla äänellä kuin valoisalla.", "Pimeällä kommunikointi on mahdotonta, joten sitä ei kannata yrittää lainkaan."], "answer": 0}, {"number": 22, "question": "Kuinka sinun tulee toimia saattaessasi kotiinsa asiakasta, joka ei kykene huolehtimaan itsestään, ja sovittu avustaja EI ole vastaanottamassa häntä?", "options": ["Sinun tulee aina viedä asiakas takaisin lähtöpaikkaansa.", "Sinä voit jättää asiakkaan esimerkiksi asiakkaan naapurin luokse.", "Sinun tulee odottaa asiakkaan kanssa, kunnes avustaja saapuu paikalle."], "answer": 2}, {"number": 23, "question": "Saako yli 15-vuotias asiakas matkustaa isossa esteettömässä ajoneuvossa siten, että hän pyörätuolin sijaan istuu nelipyöräisessä sähkömopossa (senioriskootteri)?", "options": ["Ei saa, koska sähkömopoa ei ole tarkoitettu asiakkaan kuljettamiseen taksissa.", "Kyllä saa, jos sähkömopo on sijoitettu siten, että asiakas matkustaa selkä menosuuntaan.", "Kyllä saa, jos kuljettaja huolehtii asiakkaan sähkömopon oikeaoppisesta kiinnittämisestä ajoneuvoon."], "answer": 0}, {"number": 24, "question": "Mitä taksinkuljettajan tulee ottaa huomioon matkustajan poistuessa taksista liukkaalla kelillä?", "options": ["Tulee nousta autosta ja tarvittaessa auttaa matkustajaa.", "Tulee ainoastaan varoittaa matkustajaa liukkaudesta.", "Ei mitään, koska kuljettajan vastuu ei ulotu taksin ulkopuolelle."], "answer": 0}, {"number": 25, "question": "Liikuntavammaisella asiakkaalla saattaa olla mukanaan avustaja. Miten toimit tällöin?", "options": ["Keskustelet aina vain avustajan kanssa.", "Keskustelet aina asiakkaan kanssa.", "Pyydät kirjalliset ohjeet kuinka tulee toimia."], "answer": 1}, {"number": 26, "question": "Miten voit parantaa kommunikointia kuulovammaisen matkustajan kanssa?", "options": ["En mitenkään", "Suosittelemalla asiakasta istumaan etuistuimelle.", "Suosittelemalla asiakasta istumaan takaistuimelle."], "answer": 1}, {"number": 27, "question": "Miten taksinkuljettajan tulee toimia, kun liikuntavammaisella asiakkaalla on ajoneuvon tavaratilaan meneviä matkatavaroita mukanaan ja hänellä on avustaja?", "options": ["Kuljettaja avustaa asiakasta ja avustajan tehtävänä on huolehtia matkatavaroiden lastaamisesta ja purkamisesta.", "Kuljettaja odottaa autossa, koska avustajan tehtävä on avustaa asiakas ajoneuvoon sekä huolehtia matkatavaroista.", "Kuljettaja avustaa asiakasta ajoneuvoon ja huolehtii matkatavaroiden lastaamisesta ja purkamisesta."], "answer": 2}, {"number": 28, "question": "Asiakas haluaa kelakorvattavan kyydin, itse et aja kelakorvattavia kyytejä. Miten ohjaat asiakkaan?", "options": ["Otat asiakkaan kyytiin vien hänet määränpäähän ja pyydän häntä hakemaan Kelalta korvausta taksikyydistä.", "Neuvon asiakasta soittamaan oman alueensa Kelan tilausvälitysyhtiön palvelunumeroon.", "Kehotan kelakyytejä ajavaa kuljettajaa olemaan yhteydessä asiakkaaseen."], "answer": 1}, {"number": 29, "question": "Mistä tunnistat, että asiakkaan mukana oleva koira on työkoira?", "options": ["Koira on vapaana.", "Koiralla on heijastin.", "Koiralla on tunnistevaljaat."], "answer": 2}, {"number": 30, "question": "Kuinka sinun tulee ensisijaisesti toimia, jos koulukuljetuksessa oleva oppilas ei kehotuksestasi huolimatta kiinnitä turvavyötä?", "options": ["Tulee kieltäytyä kuljettamasta oppilasta ja poistaa hänet autosta.", "Tulee antaa hänen matkustaa ilman turvavyötä ja ottaa jälkeenpäin yhteyttä kouluun tai vanhempiin.", "Tulee keskustella oppilaan kanssa ja lähteä ajamaan vasta sitten, kun hän on kiinnittänyt turvavyön."], "answer": 2}, {"number": 31, "question": "Minkä osuuden asiakas maksaa KELA-kyydistä kuljettajalle", "options": ["Koko matkan hinnan", "Enintään omavastuun", "Omavastuun ylittävän osuuden"], "answer": 1}, {"number": 32, "question": "Mitä erityistä sinun tulee ottaa huomioon kuljettaessasi näkövammaista asiakasta", "options": ["Vaadit, että näkövammaisella asiakkaalla on avustaja mukana.", "Näkövammainen asiakas ei välttämättä tiedosta mitä kuljetuksen aikana tapahtuu, joten hän voi pelätä kyydissä.", "Näkövammainen asiakas ei välttämättä tiedosta mitä kuljetuksen aikana tapahtuu, joten hän ei pelkää kyydissä."], "answer": 1}, {"number": 33, "question": "Miten toimit, kun liikuntarajoitteisella asiakkaalla on mukanaan avustaja?", "options": ["Pyrit ensisijaisesti keskustelemaan asiakkaan kanssa kuljetukseen liittyvistä asioista.", "Pyrit ensisijaisesti keskustelemaan avustajan kanssa kuljetukseen liittyvistä asioista.", "Pyydät avustajalta aina kirjalliset ohjeet siitä miten kuljetuksessa asiakasta avustetaan."], "answer": 0}, {"number": 34, "question": "Missä seuraavista kuljetuksista tulee ajoneuvossa olla alkolukko?", "options": ["Kansaneläkelaitoksen tilaamissa kuljetuksissa", "Koulu- ja päivähoitokuljetuksissa", "Vammaispalvelulain mukaisissa terveydenhoidon tilaamissa kuljetuksissa"], "answer": 1}, {"number": 35, "question": "Mitä turvavyön käytöstä on määrätty koskien koulukuljetuksia?", "options": ["Takapenkillä oppilaan ei tarvitse käyttää turvavyötä.", "Kuljettajan ei tarvitse käyttää turvavyötä.", "Kuljettajan tulee käyttää turvavyötä."], "answer": 2}, {"number": 36, "question": "Miten toimit, kun näkövammaisella asiakkaalla on opaskoira?", "options": ["Nouset autosta ja kerrot, että hänen taksinsa on saapunut ja opaskoiran paikka on asiakkaan jalkatilassa.", "Nouset autosta ja kerrot asiakkaalle, että hänen taksinsa on saapunut ja huomioit opaskoiran rapsuttamalla sitä.", "Odotat ajoneuvossa asiakkaan saapumista ja avaat hänelle sisäpuolelta oven ja teet takapenkille tilaa hänen opaskoiralleen."], "answer": 0}, {"number": 37, "question": "Miten taksinkuljettajan tulee huomioida näkövammainen asiakas?", "options": ["Taksinkuljettajan on hyvä näkövammaista palvellessa puhua hiukan kovemmalla äänellä.", "Taksinkuljettajan tulee aina ohjata asiakasta olkapäästä ja auttaa hänet autoon kevyesti työntäen.", "Taksinkuljettajan on hyvä kysyä asiakkaalta, miten häntä voi auttaa ennen kuin ryhtyy avustamaan asiakasta."], "answer": 2}, {"number": 38, "question": "Mikä seuraavista on oikein liittyen taksinkuljettajan toimintaan koulu- ja päivähoitokuljetuksissa?", "options": ["Kuljettaja ei saa turhaan puhua lapsille matkan aikana.", "Kuljettajan tulee käyttäytyä vastuullisen kuljettajan roolin mukaisesti.", "Kuljettaja ei saa vaatia matkustajaa kiinnittämään turvavyötä."], "answer": 1}, {"number": 39, "question": "Miten tulee toimia, kun otat kyytiin hyvin hitaasti liikkuvan asiakkaan?", "options": ["Avustan asiakasta ottamalla hänen käsivarrestaan kiinni, kysymättä tarvitseeko hän apua", "Nouset ajoneuvosta ja tiedustelet tarvitseeko hän apua liikkumisessa tai autoon nousemisessa.", "Käsken asiakasta kiirehtimään autoon, jos noutopaikassa on erittäin vilkas ajoneuvoliikenne."], "answer": 1}, {"number": 40, "question": "Voitko toimia vakiotaksinkuljettajana säännöllisissä kuntoutukseen liittyvissä matkoissa, kun matkustajana on pyörätuolia käyttävä 15-vuotias lapsi?", "options": ["En voi toimia vakiotaksinkuljettajana, koska lapsella ei ole oikeutta vakiotaksiin", "Selvität työnantajalta voinko toimia vakiotaksinkuljettajana", "Voin toimia vakiotaksinkuljettajana huoltajan valtuutuksella."], "answer": 1}, {"number": 41, "question": "Liikuntavammaisella asiakkaalla saattaa olla mukanaan avustaja. Miten toimit tällöin?", "options": ["Keskustelet aina vain avustajan kanssa", "Keskustelet aina asiakkaan kanssa", "Pyydät kirjalliset ohjeet kuinka tulee toimia"], "answer": 1}, {"number": 42, "question": "Miten toimit, kun asiakas saa epileptisen kohtauksen kuljetuksen aikana?", "options": ["Pysäytät ajoneuvon turvalliseen paikkaan ja pidät tiukasti kiinni asiakkaasta, jotta hän ei satuttaisi itseään kouristuskohtauksen aikana. Kun kouristukset vähentyvät käännät henkilön kylkiasentoon", "Pysäytät ajoneuvon turvalliseen paikkaan ja huolehdit ettei asiakas kolhi päätään, mutta et pyri estämään kouristusliikkeitä. Kun kouristukset vähentyvät, käännät henkilön kylkiasentoon.", "Jatkat ajamista ja pidät toisella kädellä asiakasta paikoillaan, koska epileptinen kohtaus menee muutamassa minuutissa ohi."], "answer": 1}, {"number": 43, "question": "Miten kuljettajan tulee toimia, kun pyörätuoliasiakkaan vaatteet ovat jääneet siten, että asiakkaalla on epämiellyttävä istua ja hän pyytää asennon korjaamiseen?", "options": ["Kuljettajan tehtävä ei ole suorittaa asennon korjaamista eikä muutoinkaan huolehtia asiakkaan vaatetuksesta", "Kuljettaja saa ainoastaan kehottaa asiakasta itse suoristamaan vaatteet, koska kuljettaja ei saa oikaista asiakkaan vaatteita asiakkaan pyynnöstä huolimatta.", "Kuljettajan tehtävä on varmistaa, että asiakkaalla on mukava olla ja tarvittaessa auttaa oikaisemaan asiakkaan vaatteet."], "answer": 2}, {"number": 44, "question": "Mikä seuraavista vastausvaihtoehdoista on oikea tapa toimia, kun taksin asiakkaana on toimintarajoitteinen avustettava henkilö", "options": ["Taksinkuljettajan vastuu asiakkaasta päättyy heti, kun asiakas on avustettu ulos autosta hoitolaitoksen pihassa.", "Taksinkuljettajan tulee varmistua, että asiakas pääsee sisälle hoitolaitokseen ja hoitohenkilökunta ottaa vastaan asiakkaan.", "Taksinkuljettajan tulee varmistua, että asiakas pääsee sisälle hoitolaitokseen ja myös huolehtia asiakkaan ulkovaatteiden riisumisesta"], "answer": 1}, {"number": 45, "question": "Mikä seuraavista on paras tapa toimia kohdatessasi näkövammaisen asiakkaan?", "options": ["Puhua hiukan normaalio puheääntä kovemmalla äänellä.", "Ottaa asiakasta olkapäästä kiinni ja avustaa hänet autoon kevyesti työntäen.", "Kysyä asiakkaalta, miten häntä voi parhaiten auttaa kertoa missä suunnassa ajoneuvo on."], "answer": 2}, {"number": 46, "question": "Missä tilanteessa liikenneonnettomuudessa loukkaantunut henkilö tulee siirtää onnettomuuspaikalla?", "options": ["Aina jos se on loukkaantuneen hengen pelastamiseksi välttämätöntä", "Henkilö on siirrettävä aina", "Aina jos henkilö on loukkaantuneena ajoneuvon sisällä"], "answer": 0}, {"number": 47, "question": "Mikä seuraavista vaihtoehdoista on oikea kuljettajan toimintatapa, kun taksin kyytiin on tulossa näkövammainen asiakas?", "options": ["Kysyä asiakkaalta, miten häntä voi parhaiten auttaa ja kertoa missä suunnassa ajoneuvo on.", "Kysyä asiakkaalta kuinka lujalla äänellä hän kanssaan tulee kommunikoida", "Kuljettajan tehtäviin ei kuulu asiakkaan erityistarpeiden huomioiminen"], "answer": 0}, {"number": 48, "question": "Miten toimit, kun kyytiisi tulee 14-vuotias lapsi, joka toteaa huoltajan antaneen hänelle luvan matkustaa ilman turvavyötä?", "options": ["Huolehdit, että lapsi käyttää turvavyötä koko matkan ajan.", "Annat lapsen matkustaa kiinnittämättä turvavyötä, jos huoltaja on huolehtinut lapsen istumaan.", "Annat lapsen matkustaa kiinnittämättä turvavyötä, koska taksissa saa kuka tahansa matkustaa ilman turvavyötä"], "answer": 0}, {"number": 49, "question": "Miten tulee toimia, kun pyörätuolissa oleva asiakas haluaa itse siirtyä pyörätuolistaansa?", "options": ["Asiakas ei voi koskaan siirtyä ilman kuljettajan apua.", "Annat asiakkaan siirtyä itse ja avustat tarvittaessa.", "Jos matkustaja haluaa siirtyä itse ajoneuvoon, voit siirtyä odottamaan kuljettajan paikalle."], "answer": 1}, {"number": 50, "question": "Mikä seuraavista on hyvää asiakaspalvelua?", "options": ["Kuljettaja tervehtii kohteliaasti ja on valmis keskustelemaan vain ajoreittiin liittyvistä asioista.", "Kuljettaja tervehtii kohteliaasti ja arvioi haluaako asiakas keskustella ja antaa asiakkaan päättää aiheesta.", "Kuljettaja tervehtii kohteliaasti ja aloittaa keskustelun itselleen mieluisesta aiheesta."], "answer": 1}, {"number": 51, "question": "Miten toimit, kun olet noutamassa asiakasta ja hän haluaa itse siirtyä pyörätuolista taksin etuistuimelle?", "options": ["Totean asiakkaalle, että hän ei saa siirtyä pyörätuolista ajoneuvoon ilman kuljettajan apua", "Totean asiakkaalle, että hänellä on oikeus siirtyä itse pyörätuolista ajoneuvoon ja tarvittaessa avustan häntä", "Totean asiakkaalle, että pyörätuolissa saapuva asiakas ei saa istua ajoneuvon etupenkillä."], "answer": 1}, {"number": 52, "question": "Miten sinun tulee toimia, jos taksissasi matkustava asiakas käyttäytyy aggressiivisesti sinua kohtaan?", "options": ["Käskeä häntä huutamalla käyttäytymään rauhallisesti.", "Käyttäytyä kuin et huomaisikaan hänen aggressiivisuuttaan.", "Rauhoitella häntä puhumalla hänelle rauhallisesti ja ystävällisesti."], "answer": 2}, {"number": 53, "question": "Mikä seuraavista on suositeltavin toimintatapa, jos noin 10-vuotias lapsi tulee yksintään kyytiisi ja sanoo olevansa menossa kaverinsa luokse?", "options": ["Pyydät lapselta hänen huoltajansa puhelinnumeroa ja kysyt huoltajalta, saako lapsi matkustaa yksinään.", "Kuljetat lapsen hänen ilmoittamaansa määränpäähän kysymättä hänen huoltajaltaan lupaa.", "Kieltäydyt kuljettamasta lasta ja pyydät kohteliaasti häntä poistumaan ajoneuvosta."], "answer": 0}, {"number": 54, "question": "Onko asiakkaalla oikeus valittaa taksimatkan aikana kokemastaan huonosta palvelusta?", "options": ["Taksin valitessaan asiakas sitoutuu tiettyyn palveluun, jolloin hänellä ei ole oikeutta valittaa.", "Asiakkaita kohtaan tulee aina käyttäytyä kohteliaasti ja asiallisesti, joten palvelun tasosta voi tehdä valituksen.", "Taksinkuljettajan toimintaa asiakaspalvelutilanteessa ei säädellä millään tavalla, joten palvelusta ei voi valittaa."], "answer": 1}, {"number": 55, "question": "Kuinka tulee toimia tilanteessa, jossa kyydin päätyttyä huomaat asiakkaan unohtaneen ajoneuvoon käsilaukkunsa?", "options": ["Toimitat käsilaukun kuukauden kuluessa poliisin löytötavaratoimistoon.", "Voit jäädä odottamaan asiakkaan yhteydenottoa ja säilyttää käsilaukkua ajoneuvossa.", "Toimitat käsilaukun mahdollisimman pian tilausvälitysyhtiön toimistolle."], "answer": 2}, {"number": 56, "question": "Kuinka kuljettaja pystyy vaikuttamaan asiakkaan kokemaan matkustusmukavuuteen matkan aikana?", "options": ["Kuljettajan tulee ylläpitää jatkuvaa keskustelua asiakkaan kanssa.", "Kuljettajan tulee olla huomaamaton ja äänetön koko matkan ajan.", "Kuljettajalla tulee olla hyvä tilannetaju asiakkaan tarpeista."], "answer": 2}, {"number": 57, "question": "Mikä seuraavista on riskittömin toimintatapa, kun olet jättämässä yksinään matkustavaa noin 10-vuotiasta lasta taksista kerrostalokotiinsa?", "options": ["Jätät lapsen kodikseen ilmoittamansa kerrostalon pihalle ja annat hänen mennä itsekseen kotiinsa.", "Pyydät lasta soittamaan huoltajalleen ja pyytämään tätä tulemaan lasta vastaan kerrostalon pihalle.", "Pyydät jotakin kerrostalon pihalla olevaa aikuista huolehtimaan, että lapsi menee kotiinsa."], "answer": 1}, {"number": 58, "question": "Mikä seuraavista on paras toimintatapa, jos matkustaja ei suostu kiinnittämään turvavyötä terveydelliseen syyhyn vedoten?", "options": ["Sinun tulee pakottaa asiakas käyttämään turvavyötä.", "Sinun tulee pyytää häntä esittämään syytä koskeva lääkärintodistus.", "Sinun tulee kieltäytyä kuljettamasta häntä, mikäli hän ei käytä turvavyötä."], "answer": 1}, {"number": 59, "question": "Mikä seuraavista hyvää asiakaspalvelua?", "options": ["kuljettaja tervehtii kohteliaasti ja tunnustelee, onko asiakas halukas jutustelemaan ja antaa päättää aiheesta", "kuljettaja tervehtii kohteliaasti ja suostuu keskustelemaan ainoastaan ajoreitiin liittyvistä asioista.", "kuljettaja tervehtii kohteliaasti ja aloittaa keskustelun itselleen mieluisesta aiheesta."], "answer": 0}, {"number": 60, "question": "Mikä seuraavista vaihtoehdoista on oikea kuljettajan toimintatapa, kun taksin kyytiin on tulossa näkövammainen asiakas?", "options": ["Kysyä asiakkaalta, miten häntä voi parhaiten auttaa ja kertoa missä suunnassa ajoneuvo on.", "Kysyä asiakkaalta kuinka lujalla äänellä hän kanssaan tulee kommunikoida.", "Kuljettajan tehtäviin ei kuulu asiakkaan erityistarpeiden huomioiminen."], "answer": 0}, {"number": 61, "question": "Miten toimit, kun saavut noutamaan asiakasta ja huomaat hänen odottavan pysähtymiskieltomerkin vaikutusalueella?", "options": ["Et voi pysähtyä, joten poistut paikalta ilman asiakasta ja hylkäät kyydin.", "Pysäytät autosi sallittuun paikkaan ja menet tarvittaessa kävellen ohjaamaan asiakkaan kyytiin.", "Otat asiakkaan kyytiin, koska taksikyyti on poikkeusajoa, joten kieltomerkki ei koske taksia."], "answer": 1}, {"number": 62, "question": "Kuinka sinun tulee toimia jos havaitset koulukuljetuksen aikana oppilaiden välistä kiusaamista?", "options": ["Sinun tulee poistaa kiusaajat autosta ja ilmoittaa asiasta oppilaiden vanhemmille.", "Sinun ei tule puuttua kiusaamistilanteeseen lainkaan, mutta sinun tulee ilmoittaa asiasta oppilaitokseen.", "Sinun tulee puuttua asiaan ja keskustella osapuolten kanssa ja ilmoittaa asiasta oppilaitokseen."], "answer": 2}, {"number": 63, "question": "Ajaessasi taksia saatko ajaa ajoneuvon kyseisen liikennemerkin vaikutusalueelle?", "options": ["Aina ajaessani taksia.", "Vain jos asiakkaalla on painavia matkatavaroita.", "Aina jos nouden tai tuon asiakkaan."], "answer": 2}, {"number": 64, "question": "Kyydissäsi on liikuntarajoitteinen asiakas. Hän aikoo järjestää illalla juhlat, joihin hän tarvitsisi kaksi pulloa viiniä. Asiakas pyytää sinua hakemaan kaksi pulloa Alkosta, koska liikkuminen on hänelle hankalaa. Mitä vastaat asiakkaan pyyntöön?", "options": ["\"Valitettavasti laki kieltää minua hakemasta alkoholia asiakkaille.\"", "\"Tottahan toki voin hakea ne. Mutta älä ihmettele, jos Alkon myyjä tulee tarkistamaan autoon kenelle juomat tulevat. Joudun kertomaan henkilökunnalle, että en osta alkoholijuomia itselleni, vaan taksissa odottavalle asiakkaalle.\"", "\"Tottahan toki voin hakea, mutta sinun täytyy kirjoittaa minulle kirjallinen valtakirja, jossa valtuutat minut hakemaan itsellesi juomat.\""], "answer": 0}, {"number": 67, "question": "Miten toimit, kun saavut ensimmäisenä liikenneonnettomuuspaikalle ja kyydissäsi on asiakas?", "options": ["Viet asiakkaan ensin määränpäähän ja palaat sen jälkeen onnettomuuspaikalle.", "Asiakkaan matkustusturvallisuuden takaamiseksi ei voi pysähtyä onnettomuuspaikalle.", "Pysähdyt onnettomuuspaikalle ja teet tilannearvion ja sen mukaiset toimenpiteet."], "answer": 2}, {"number": 68, "question": "Koskeeko liikenteen palveluista annettu laki (laatuvaatimukset) taksiyrittäjää?", "options": ["Laatuvaatimukset koskevat ainoastaan taksiluvan haltijaa.", "Laatuvaatimukset koskevat jokaista taksinkuljettajaa.", "Laatuvaatimukset koskevat ainoastaan niitä yrittäjiä, joilla on enemmän kuin kaksi työntekijää."], "answer": 1}, {"number": 69, "question": "Saako taksinkuljettaja käyttää puhelinta ajon aikana siten, että pitää puhelinta kädessään?", "options": ["Saa.", "Ei saa.", "Saa, jos ei ole asiakas kyydissä."], "answer": 1}, {"number": 71, "question": "Mikä seuraavista on peruste taksinkuljettajan ajoluvan peruuttamiseksi?", "options": ["Kuljettaja ei ole työskennellyt viimeisen kolmen vuoden aikana taksinkuljettajana.", "Alueella toimivat taksinkuljettajat ja taksiyrittäjät suosittelevat ajoluvan peruuttamista.", "Kuljettaja on syyllistynyt törkeään liikenneturvallisuuden vaarantamiseen."], "answer": 2}, {"number": 72, "question": "Mikä seuraavista tiedoista kuljettajan ajopäiväkirjasta tulee ilmetä?", "options": ["Vuoron aikana ajettujen kyytien lukumäärä.", "Työvuoron aloitus- ja lopetusaika sekä pidettyjen taukojen ajankohdat.", "Selvitys työvuoron aikana asiakaspalveluun liittyneistä ongelmatilanteista."], "answer": 1}, {"number": 73, "question": "Miten toimit, kun kyytiin tulee asiakas joka ilmoittaa, ettei hän halua keskustella?", "options": ["Annan asiakkaan istua rauhassa kyydissä ja ainoastaan pyydän reittiin liittyviä täsmennyksiä.", "Kuljettajan tulee osoittaa asiakkaalle, että hänellä on huonot vuorovaikutustaidot.", "Kuljettaja yrittää keskustella koko matkan ajan, sillä taksinkuljettajan tehtävänä on huolehtia viihtyvyyden ylläpitämisestä."], "answer": 0}, {"number": 74, "question": "Ajat melko vilkasliikenteistä valtatietä kohti taksiasemaa. Yhtäkkiä huomaat tien reunalla polkupyöräilijän tuuhtuvan ja jäävän makaamaan tien reunalle vatsalleen. Mikä on ensimmäinen ensiaputoimenpiteesi?", "options": ["Hengitysteiden avaaminen.", "Polkupyöräilijän tutkiminen mahdollisten murtumien ja verenvuotojen havaitsemiseksi.", "Polkupyöräilijän siirtäminen turvallisempaan paikkaan."], "answer": 0}, {"number": 76, "question": "Missä tilanteessa liikenneonnettomuudessa loukkaantunut henkilö tulee siirtää onnettomuuspaikalta?", "options": ["Aina jos se on loukkaantuneen hengen pelastamiseksi välttämätöntä.", "Henkilö on siirrettävä aina.", "Aina jos henkilö on loukkaantuneena ajoneuvon sisällä."], "answer": 0}, {"number": 77, "question": "Asiakas tulee taksiasemalta kyytiisi ja ilmoittaa haluavansa osoitteeseen, joka ei ole sinulle ennestään tuttu. Kuinka toimit?", "options": ["Lähdet ajamaan siihen suuntaan, missä epäilet osoitteen sijaitsevan.", "Näpyttelet osoitteen navigaattoriin ja seuraat sen antamia neuvoja."], "answer": 1}, {"number": 78, "question": "Mikä seuraavista vaihtoehdoista on oikein?", "options": ["ajoneuvo tulee olla rekisteröity luvanvaraiseen liikenteeseen", "kuljettajalla tulee olla aina mukana taksinkuljettajan ajolupa", "jokaisessa taksissa tulee olla alkolukko."], "answer": 0}, {"number": 79, "question": "Mikä seuraavista toimii esteenä taksinkuljettajan ajoluvan myöntämiselle?", "options": ["Toisen asteen koulutuksen suorittamatta jättäminen.", "Alle vuoden voimassa ollut B-luokan ajo-oikeus."], "answer": 1}, {"number": 80, "question": "Mikä seuraavista on oikein, kun kyydissä olevan asiakkaan kohteeseen on valittavana useampi reitti?", "options": ["Asiakas saa valita reitin, mutta kuljettajan tulee neuvoa tarkoituksenmukaisimman reitin valinnassa.", "Kuljettajan tulee aina ajaa navigaattorin osoittamaa reittiä.", "Kuljettaja valitsee aina edullisimman reitin."], "answer": 0}, {"number": 81, "question": "Mikä on oikea tapa toimia, kun asiakas pyytää pysähtymään paikassa, jossa pysähtyminen on kielletty?", "options": ["Asiakas voi aina päättää pysähtymispaikan.", "Et voi pysähtyä paikkaan, jossa pysähtyminen on kielletty.", "Pysähtymissäännöistä voi perustellusta syystä poiketa."], "answer": 1}, {"number": 82, "question": "Miten toimit, kun kyytiin tulee asiakas joka ilmoittaa, ettei hän halua keskustella?", "options": ["Annan asiakkaan istua rauhassa kyydissä ja ainoastaan pyydän reittiin liittyviä täsmennyksiä.", "Kuljettajan tulee osoittaa asiakkaalle, että hänellä on huonot vuorovaikutustaidot.", "Kuljettaja yrittää keskustella koko matkan ajan, sillä taksinkuljettajan tehtävänä on huolehtia keskustelun ylläpitämisestä."], "answer": 0}, {"number": 84, "question": "Ajoluvan asemapaikka on Vantaa, Aulis on kuitenkin muuttumassa Jyväskylään ja onkin jo löytynyt itselleen uuden työnantajan uudesta kaupungistaan, voiko Aulis aloittaa työskentelyn tällä jyväskyläläisellä työnantajalla?", "options": ["Ei, sillä taksinkuljettajan ajolupa on voimassa vain kaksi vuotta.", "Kyllä, mutta suoritettuaan hyväksytysti Jyväskylän paikallistuntemuskokeen ja haettuaan ajoluvan kelpoisuusalueen laajentamista Liikenne- ja viestintävirasto Traficomilta.", "Kyllä, sillä taksinkuljettaja ajolupa on voimassa koko mannersuomen alueella."], "answer": 2}, {"number": 85, "question": "Millä tavalla taksinkuljettajan ajolupaa hakeva henkilö osoittaa täyttävänsä ryhmän 2 terveysvaatimukset?", "options": ["Lääkärinlausunnolla ajoterveysvaatimusten täyttymisestä.", "Omalla vakuutuksella ajoterveysvaatimusten täyttymisestä.", "Ajoterveysvaatimusten täyttyminen on tarkastettu B-luokan ajo-oikeuden myöntämisen yhteydessä."], "answer": 0}, {"number": 86, "question": "Voiko taksinkuljettaja kieltäytyä suorittamasta kuljetusta, jos yli 15- vuotias asiakas ei käytä turvavyötä?", "options": ["Kyllä voi, koska kuljettaja vastaa asiakkaan turvallisuudesta.", "Ei voi, koska yli 15-vuotias vastaa itse turvavyön käytöstä.", "Ei voi, jos kuljetus on tilattu ennakkoon."], "answer": 1}, {"number": 87, "question": "Ennakoivassa ajotavassa tärkeintä on?", "options": ["Osata toimia oikein onnettomuuden sattuessa.", "Taito toimia oikein vaaratilanteissa onnettomuuden välttämiseksi.", "Pyrkiä ajamaan niin, että ei joudu vaara- eikä onnettomuustilanteeseen."], "answer": 2}, {"number": 88, "question": "Mitä sinun on huomioitava ajaessasi toisen ajoneuvon takana?", "options": ["Turvavälin pitämisellä ei ole merkitystä, koska taksinkuljettaja on ammattilainen liikenteessä.", "Turvavälin pitäminen edellä ajavaan pienentää myös sitä riskiä, että takanani ajava ajaisi päälleni.", "Turvavälin pitämisellä edessä olevaan ei ole merkitystä turvallisen ajamisen kannalta."], "answer": 1}, {"number": 89, "question": "Mihin 120 cm pituinen lapsi on taksissa sijoitettava, jos lasten turvalaitetta ei ole käytettävissä?", "options": ["Lapsen voi laittaa istumaan mille tahansa istuimelle, jos hänellä on turvavyö kiinnitettynä.", "Lapsen tulee istua takapenkille käyttäen turvavyötä.", "Lapsen voi antaa itse valita istumapaikkansa."], "answer": 1}, {"number": 90, "question": "Mikä seuraavista lisää eniten taksinkuljettajien loukkaantumisriskiä liikenteessä?", "options": ["ajoneuvon huono tekninen kunto.", "Turvavyön käyttämättömyys.", "Aggressiivisesti käyttäytyvät asiakkaat."], "answer": 1}, {"number": 91, "question": "Koskeeko työaikalaki taksinkuljettajaa?", "options": ["Kyllä koskee.", "Ei koske, jos siitä on sovittu työsopimuksen yhteydessä.", "Ei koske missään tilanteessa."], "answer": 0}, {"number": 92, "question": "Kuka voi peruuttaa taksinkuljettajan ajoluvan?", "options": ["Poliisi.", "Taksin paikallisyhdistys.", "Liikenne- ja viestintävirasto."], "answer": 2}, {"number": 93, "question": "Milloin taksiliikenteessä saa ajaa ilman taksivalaisinta?", "options": ["Kaikissa ajoissa.", "Aina silloin, kun ajo alkaa muualta kuin taksiasema-alueelta.", "Silloin, jos kyseessä on sopimusajo, josta on tehty kirjallinen sopimus."], "answer": 2}, {"number": 94, "question": "Mikä on oikea tapa toimia tilanteessa, kun kyydissä olevalla matkustajalla on kiire ja liikenne on puuroutunut?", "options": ["Pidät asiakkaan tilanteen tasalla ja kerrot mahdollisesta myöhästymisestä.", "Aikataulun kiinniottamiseksi voit ajaa loppumatkan ylinopeudella.", "Asiakkaan kiireen vuoksi voit rikkoa liikennesääntöjä, jotta pysytte aikataulussa."], "answer": 0}, {"number": 95, "question": "Kuinka pitkä on taksinkuljettajan irtisanomisaika, kun työsuhde on kestänyt alle viisi vuotta?", "options": ["7 päivää.", "14 päivää.", "1 kuukausi."], "answer": 1}, {"number": 96, "question": "Mikä seuraavista on oikein koskien yksin matkustavan alle 15-vuotiaan asiakkaan turvavyön käyttöä?", "options": ["Asiakas itse huolehtii turvavyön käytöstä.", "Jos kyse ei ole koulukyydistä, kuljettajan ei tarvitse huolehtia asiakkaan turvavyön käytöstä.", "Taksinkuljettajan on huolehdittava asiakkaan turvavyön käytöstä."], "answer": 2}, {"number": 97, "question": "Kuka vastaa siitä, että taksiliikennelupa on taksissa mukana?", "options": ["Taksinkuljettaja", "Taksiliikenneluvan haltija", "Ei kukaan, koska luvan mukana pitämistä ei vaadita"], "answer": 1}, {"number": 98, "question": "Missä taksikuljetuksissa vaatimuksena on alkolukon käyttö?", "options": ["Ennakkoon tilatuissa kuljetuksissa.", "Kunnan tilaamissa koulu- tai päivähoitokuljetuksissa.", "Vakiotaksikuljetuksissa."], "answer": 1}, {"number": 99, "question": "Miten kuljettajan tulee valita käytettävä ajoreitti asiakkaan kohteeseen, jos matkustaja jättää valinnan kuljettajalle ja kun matkan hinta perustuu matkan pituuteen tai matkaan käytettävään aikaan?", "options": ["Kuljettajan ei tarvitse valita reittiä koska asiakkaan tulee tietää reitti perille.", "Kuljettaja voi valita minkä reitin hyvänsä.", "Kuljettajan tulee valita matkustajan kannalta edullisin ja tarkoituksenmukaisin reitti."], "answer": 2}, {"number": 100, "question": "Mihin asti yksin matkustavan lapsen turvavyön käytöstä vastuu on taksinkuljettajalla?", "options": ["12 ikävuoteen asti.", "15 ikävuoteen asti.", "18 ikävuoteen asti."], "answer": 1}, {"number": 102, "question": "Missä tilanteessa kuljettajan ei tarvitse käyttää turvavyötä?", "options": ["Kuljettajan ei tarvitse käyttää turvavyötä yöaikaan ajaessa asiakkaan ollessa kyydissä.", "Kuljettajan tarvitsee ajaessaan aina käyttää turvavyötä.", "Kuljettajan ei tarvitse käyttää turvavyötä koulukyytejä ajaessaan."], "answer": 1}, {"number": 103, "question": "Millä tavoin taksinkuljettajan tulee toimia liikenteessä, jotta hän täyttää tienkäyttäjän ennakointivelvollisuuden?", "options": ["Taksinkuljettajan on tienkäyttäjänä ennakoitava toisten tienkäyttäjien toimintaa.", "Taksinkuljettajan on tienkäyttäjänä käytettävä vain moottorijarrutusta liikenteessä.", "Taksinkuljettajan on tienkäyttäjänä ammattinsa kautta keskityttävä vain asiakaspalveluun."], "answer": 0}, {"number": 104, "question": "Mikä seuraavista on oikein liittyen kuittiin?", "options": ["Kuitin tarjoaminen asiakkaalle on vaihtoehtoista.", "Kuitin tarjoaminen asiakkaalle on pakollista.", "Kuitin tarjoaminen asiakkaalle on lisämaksullinen palvelu."], "answer": 1}], "omitted": [9, 65, 66, 70, 75, 83, 101]}</script>
+  <script>
+    const data = JSON.parse(document.getElementById('exam-data').textContent);
+    const form = document.getElementById('exam');
+    const progress = document.getElementById('progress');
+    const count = document.getElementById('count');
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+    const notice = document.getElementById('notice');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const letters = ['A', 'B', 'C', 'D'];
+    const EXAM_SIZE = 50;
+    let submitted = false;
+    let currentIndex = 0;
+    let examQuestions = pickRandomQuestions(data.questions, EXAM_SIZE);
+    let selections = Array(examQuestions.length).fill(null);
+
+    count.textContent = `${examQuestions.length} random questions`;
+    notice.textContent = `Questions ${data.omitted.join(', ')} were omitted because the PDF extraction did not contain usable answer choices for them.`;
+
+    function render() {
+      if (submitted) {
+        renderReview();
+        return;
+      }
+
+      const q = examQuestions[currentIndex];
+      const selected = selections[currentIndex];
+      form.innerHTML = `
+        <article class="question-card" id="q-${q.number}">
+          <div class="qhead">
+            <div class="qnum">Question ${currentIndex + 1} / ${examQuestions.length}<br>Q.No.${q.number}</div>
+            <p class="qtext">${escapeHtml(q.question)}</p>
+          </div>
+          <div class="options">
+            ${q.options.map((option, optIdx) => {
+              const isCorrect = selected !== null && optIdx === q.answer;
+              const isWrong = selected === optIdx && selected !== q.answer;
+              return `
+              <label class="option ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}" data-question="${currentIndex}" data-option="${optIdx}">
+                <input type="radio" name="q${currentIndex}" value="${optIdx}" ${selected === optIdx ? 'checked' : ''} ${selected !== null ? 'disabled' : ''}>
+                <span><span class="letter">${letters[optIdx]}.</span>${escapeHtml(option)}</span>
+              </label>
+            `}).join('')}
+          </div>
+          <div class="answer-note ${selected === q.answer ? 'good' : 'bad'}" ${selected === null ? 'hidden' : ''}>
+            ${selected === null ? '' : feedbackText(q, selected)}
+          </div>
+        </article>
+      `;
+      updateProgress();
+    }
+
+    function renderReview() {
+      form.innerHTML = examQuestions.map((q, idx) => {
+        const selected = selections[idx];
+        return `
+          <article class="question-card" id="q-${q.number}">
+            <div class="qhead">
+              <div class="qnum">Question ${idx + 1} / ${examQuestions.length}<br>Q.No.${q.number}</div>
+              <p class="qtext">${escapeHtml(q.question)}</p>
+            </div>
+            <div class="options">
+              ${q.options.map((option, optIdx) => {
+                const isCorrect = optIdx === q.answer;
+                const isWrong = selected === optIdx && selected !== q.answer;
+                return `
+                  <label class="option ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}" data-question="${idx}" data-option="${optIdx}">
+                    <input type="radio" name="q${idx}" value="${optIdx}" ${selected === optIdx ? 'checked' : ''} disabled>
+                    <span><span class="letter">${letters[optIdx]}.</span>${escapeHtml(option)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+            <div class="answer-note ${selected === q.answer ? 'good' : 'bad'}">${feedbackText(q, selected)}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    }
+
+    function pickRandomQuestions(questions, amount) {
+      const shuffled = [...questions];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled.slice(0, Math.min(amount, shuffled.length));
+    }
+
+    function selectedFor(index) {
+      return selections[index];
+    }
+
+    function feedbackText(q, selected) {
+      return selected === q.answer
+        ? `Correct. Answer: ${letters[q.answer]}.`
+        : `Your answer: ${letters[selected]}. Correct answer: ${letters[q.answer]}.`;
+    }
+
+    function updateProgress() {
+      const answered = examQuestions.filter((_, idx) => selectedFor(idx) !== null).length;
+      progress.textContent = submitted
+        ? `${answered} / ${examQuestions.length} answered`
+        : `Question ${currentIndex + 1} / ${examQuestions.length} · ${answered} answered`;
+      prevBtn.disabled = submitted || currentIndex === 0;
+      nextBtn.disabled = submitted || selections[currentIndex] === null || currentIndex === examQuestions.length - 1;
+      submitBtn.disabled = submitted || answered !== examQuestions.length;
+      status.textContent = submitted
+        ? 'Review all answers below.'
+        : selections[currentIndex] === null
+          ? 'Choose an answer to see if it is correct.'
+          : currentIndex === examQuestions.length - 1
+            ? 'This question is answered. Submit when every question is complete.'
+            : 'Feedback shown. Move to the next question when ready.';
+    }
+
+    form.addEventListener('change', event => {
+      if (!event.target.matches('input[type="radio"]')) return;
+      selections[currentIndex] = Number(event.target.value);
+      render();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < examQuestions.length - 1 && selections[currentIndex] !== null) {
+        currentIndex += 1;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    submitBtn.addEventListener('click', () => {
+      let correct = 0;
+      submitted = true;
+      examQuestions.forEach((q, idx) => {
+        const selected = selectedFor(idx);
+        if (selected === q.answer) correct += 1;
+      });
+      const pct = Math.round((correct / examQuestions.length) * 100);
+      result.style.display = 'block';
+      result.innerHTML = `<h2>Result: ${correct} / ${examQuestions.length} correct (${pct}%)</h2><p>The correct answers are highlighted in green. Your incorrect selections are highlighted in red.</p>`;
+      document.body.classList.add('review');
+      renderReview();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      submitted = false;
+      currentIndex = 0;
+      examQuestions = pickRandomQuestions(data.questions, EXAM_SIZE);
+      selections = Array(examQuestions.length).fill(null);
+      count.textContent = `${examQuestions.length} random questions`;
+      result.style.display = 'none';
+      document.body.classList.remove('review');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    render();
+  </script>
+</body>
+</html>
